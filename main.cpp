@@ -19,6 +19,21 @@ static int parse_hex_key(const char *s, uint8_t *key, size_t len) {
     return hex_to_bytes(s, key, len) == (int)len ? 0 : -1;
 }
 
+// Опции лабораторной работы 4 обрабатываются её собственным CLI.
+static bool is_lab4_option(const std::string &opt) {
+    static const char *const lab4_opts[] = {
+        "-Ehyb", "-Dhyb",
+        "-Emlkem", "-Dmlkem",
+        "-Smldsa", "-Sslhdsa", "-Slms",
+        "-Earch", "-Darch",
+        "-Eegh", "-Degh", "-Hegh"
+    };
+    for (const char *o : lab4_opts) {
+        if (opt == o) return true;
+    }
+    return false;
+}
+
 static void print_usage(const char *prog) {
     std::cout << echo(
         "* <magenta> Copyright (C) 2026 Dmitrii Zimnov (Ywxig) <reset> \n"
@@ -60,6 +75,18 @@ static void print_usage(const char *prog) {
         " <yellow> -Ekuzy <reset> Encrypt (Kuznyechik): -Ekuzy <message> [key_hex]\n"
         " <yellow> -Dkuzy <reset> Decrypt (Kuznyechik): -Dkuzy [key_hex] <cipher_hex>\n"
         " <yellow> -avalanche <reset> Avalanche effect (IDEA/GOST/RC2)\n"
+        " <yellow> -Ehyb <reset> Hybrid X25519 + ML-KEM-768: -Ehyb <message> <password>\n"
+        " <yellow> -Dhyb <reset> Hybrid decrypt: -Dhyb <cipher_hex> [password]\n"
+        " <yellow> -Emlkem <reset> ML-KEM-768: -Emlkem <message> <password>\n"
+        " <yellow> -Dmlkem <reset> ML-KEM-768 decrypt: -Dmlkem <cipher_hex> [password]\n"
+        " <yellow> -Smldsa <reset> ML-DSA-44 sign/verify: -Smldsa <message> <password>\n"
+        " <yellow> -Sslhdsa <reset> SLH-DSA-SHAKE-128f sign/verify: -Sslhdsa <message> <password>\n"
+        " <yellow> -Slms <reset> LMS sign/verify: -Slms <message> <password>\n"
+        " <yellow> -Earch <reset> Merkle architecture encrypt: -Earch <message> <password>\n"
+        " <yellow> -Darch <reset> Merkle architecture decrypt: -Darch <cipher_hex> [password]\n"
+        " <yellow> -Eegh <reset> ElGamal encrypt: -Eegh <message> <password>\n"
+        " <yellow> -Degh <reset> ElGamal decrypt: -Degh <cipher_hex> [password]\n"
+        " <yellow> -Hegh <reset> ElGamal multiplicative homomorphism: -Hegh <message> <password>\n"
         " <yellow> -GFm <reset> GF(2) multiplication\n"
         " <yellow> -PEG <reset> Polynomial Extended GCD\n"
         " <yellow> -Tlog <reset> GF(2) multiplication table\n"
@@ -76,6 +103,12 @@ int main(int argc, char *argv[]) {
     }
 
     std::string opt = argv[1];
+
+    // Лабораторная работа 4: постквантовые алгоритмы и ElGamal.
+    if (is_lab4_option(opt)) {
+        return lab4_main(argc, argv);
+    }
+
     std::string msg_str = "";
     char *msg = nullptr;
     std::string alg = "";

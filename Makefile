@@ -1,7 +1,9 @@
 CC = gcc
 CXX = g++
-CFLAGS = -Wall -Wextra -Iinclude
-CXXFLAGS = -Wall -Wextra -Iinclude
+CFLAGS = -Wall -Wextra -Iinclude -I. -Imlkem_native -Imldsa_native \
+         -DMLK_CONFIG_PARAMETER_SET=768 -DMLK_CONFIG_NO_RANDOMIZED_API \
+         -DMLD_CONFIG_PARAMETER_SET=44 -DMLD_CONFIG_NO_RANDOMIZED_API
+CXXFLAGS = -Wall -Wextra -Iinclude -I. -Imlkem_native -Imldsa_native
 
 TARGET = dist/crypto
 
@@ -18,6 +20,17 @@ PIC_DIR = build/pic
 
 # Исходные файлы
 ALGO_SRCS = src/CSR.c src/CSK.c src/VGN.c src/DFH.c src/DFH_xor.c src/idea.c src/gost.c src/kuznyechik.c src/avalanche.c src/RC2.c src/DFHC.c
+
+# Лабораторная работа 4 (постквантовая криптография).
+# Исходники перенесены из отдельного проекта lab4 без изменений.
+LAB4_SRCS = src/lab4.c src/x25519.c src/lms.c \
+            mlkem_native/mlkem_native.c \
+            mldsa_native/mldsa_native.c \
+            src/sha2_256.c src/sha2_512.c src/sha3_api.c \
+            src/sha3_f1600.c src/slh_dsa.c src/slh_prehash.c \
+            src/slh_sha2.c src/slh_shake.c
+
+ALGO_SRCS += $(LAB4_SRCS)
 MATH_SRCS = lib/math_x.c lib/table_log.c lib/ext_gcd.c
 HELPERS_C = helpers/randonm.c
 HELPERS_CPP = helpers/file.cpp helpers/utils.cpp helpers/colorise.cpp
@@ -87,6 +100,7 @@ clean:
 	rm -rf dist
 	rm -rf build
 	rm -f src/*.o lib/*.o helpers/*.o
+	rm -f mlkem_native/*.o mldsa_native/*.o
 
 run: all
 	./$(TARGET)
